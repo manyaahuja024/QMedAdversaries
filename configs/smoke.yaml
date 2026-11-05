@@ -1,0 +1,26 @@
+# Smoke profile: finishes in minutes; use with --dataset synthetic ONLY (pipeline test).
+output_root: "runs/smoke"
+datasets: [synthetic]
+seeds: [11, 22]
+models:
+  track_a: [frozen_conv, frozen_mlp, fourier, trig_chain, q_noent, q_chain, q_all]
+  track_b: [smallcnn, resnet18, fouriernet, trainable_vqc, reupload_vqc, hybrid_qcnn]
+  optional: []
+train:
+  track_a: {max_epochs: 15, patience: 4}
+  track_b: {max_epochs: 8, patience: 3}
+attack:
+  cohort_size: 12
+  l0_budgets: [1, 3]
+  max_queries: 150
+  de: {population: 8}
+  simba: {proposals: 4}
+  sparsefool: {max_iters: 20}
+  pgd: {eps: [0.02, 0.08], iters: 5}
+  controls: {repeats: 2}
+analysis:
+  cka_samples: 64
+  freq: {directions: 3}
+  single_pixel_probe: {images: 2, pixels: 4, steps: 17}
+  explain_examples: 2
+stats: {n_boot: 200, n_perm: 500}

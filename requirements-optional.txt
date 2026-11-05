@@ -1,0 +1,2 @@
+# Only needed for the optional PennyLane cross-check test (tests/test_pennylane_crosscheck.py)
+pennylane>=0.35

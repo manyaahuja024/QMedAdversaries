@@ -1,0 +1,14 @@
+seed,model,n_broken,initial_cohort,correct,accuracy,in_common,base_cohort_post_attack_accuracy_anyattack_anyk
+11,fourier,24,100,90,0.9,76,0.66
+11,fouriernet,28,100,89,0.89,76,0.61
+11,frozen_conv,31,100,86,0.86,76,0.55
+11,frozen_mlp,16,100,84,0.84,76,0.68
+11,hybrid_qcnn,29,100,90,0.9,76,0.61
+11,q_all,51,100,92,0.92,76,0.41
+11,q_chain,71,100,89,0.89,76,0.18
+11,q_noent,18,100,89,0.89,76,0.71
+11,resnet18,60,100,87,0.87,76,0.27
+11,reupload_vqc,15,100,84,0.84,76,0.69
+11,smallcnn,26,100,89,0.89,76,0.63
+11,trainable_vqc,31,100,88,0.88,76,0.57
+11,trig_chain,71,100,89,0.89,76,0.18

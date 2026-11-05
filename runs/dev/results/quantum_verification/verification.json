@@ -1,0 +1,102 @@
+{
+  "q_noent": {
+    "max_abs_err_statevector_vs_analytic": 3.5762786865234375e-07,
+    "parity_sets": [
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ]
+  },
+  "q_chain": {
+    "max_abs_err_statevector_vs_analytic": 3.5762786865234375e-07,
+    "parity_sets": [
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ]
+    ]
+  },
+  "q_all": {
+    "max_abs_err_statevector_vs_analytic": 3.5762786865234375e-07,
+    "parity_sets": [
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        1
+      ]
+    ]
+  },
+  "q_chain_equals_trig_chain_max_err": 5.960464477539063e-08,
+  "q_all_vs_q_chain_max_diff": 1.9947724342346191,
+  "q_all_vs_v1_cumprod_implementation_max_diff": 1.9947724342346191,
+  "feature_formulas": {
+    "q_noent": "[c1, c2, c3, c4]",
+    "q_chain": "[c1, c1c2, c1c2c3, c1c2c3c4] (== trig_chain)",
+    "q_all": "[c1, c1c2, c2c3, c3c4]",
+    "ci": "c_i = cos(pi p_i)"
+  },
+  "reupload_L1_energy_above_degree_L": 8.789831147280273e-15,
+  "reupload_L2_energy_above_degree_L": 9.261363377588427e-15,
+  "reupload_L3_energy_above_degree_L": 1.541171704144695e-14,
+  "reupload_L4_energy_above_degree_L": 8.504071029996878e-15
+}

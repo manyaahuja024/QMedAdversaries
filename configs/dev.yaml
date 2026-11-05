@@ -1,0 +1,13 @@
+# Development profile: seed 11 only, smaller attack budget. NOT confirmatory.
+output_root: "runs/dev"
+seeds: [11]
+train:
+  track_a: {max_epochs: 30}
+  track_b: {max_epochs: 25}
+attack:
+  cohort_size: 100
+  l0_budgets: [1, 3, 5]
+  max_queries: 1000
+  controls: {repeats: 2}
+stats: {n_boot: 1000, n_perm: 5000}
+analysis: {cka_samples: 500}

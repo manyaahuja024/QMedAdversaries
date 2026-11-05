@@ -1,0 +1,23 @@
+{
+  "dataset": "pneumoniamnist",
+  "n_classes": 2,
+  "labels": [
+    "normal",
+    "pneumonia"
+  ],
+  "synthetic": false,
+  "class_weights_train": [
+    1.93904447555542,
+    0.6737263798713684
+  ],
+  "imbalance_ratio_train": 2.8780889621087313,
+  "range_ok": true,
+  "exact_duplicates": {
+    "train_val": 8,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "patch_vectorised_equals_loop": true,
+  "patches_per_image": 196,
+  "features_after_representation": 784
+}

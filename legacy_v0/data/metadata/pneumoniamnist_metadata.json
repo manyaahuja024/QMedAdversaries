@@ -1,0 +1,38 @@
+{
+    "dataset": "pneumoniamnist",
+    "image": {
+        "height": 28,
+        "width": 28,
+        "channels": 1,
+        "dtype_before_model": "uint8",
+        "dtype_after_preprocessing": "float32",
+        "normalization": "[0,1]"
+    },
+    "patching": {
+        "patch_height": 2,
+        "patch_width": 2,
+        "stride": 2,
+        "num_patches": 196,
+        "features_per_patch": 4,
+        "feature_map_shape": [
+            4,
+            14,
+            14
+        ],
+        "flattened_features": 784
+    },
+    "training": {
+        "batch_size": 64,
+        "optimizer": "Adam",
+        "learning_rate": 0.001,
+        "max_epochs": 50,
+        "early_stopping_patience": 7
+    },
+    "seeds": [
+        11,
+        22,
+        33,
+        44,
+        55
+    ]
+}

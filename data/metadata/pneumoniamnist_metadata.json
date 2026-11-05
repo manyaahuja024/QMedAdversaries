@@ -1,0 +1,33 @@
+{
+  "dataset": "pneumoniamnist",
+  "path": "C:\\Users\\Manya\\Desktop\\qmedadv_v2\\qmedadv\\data\\raw\\pneumoniamnist.npz",
+  "bytes": 4170669,
+  "md5": "28209eda62fecd6e6a2d98b1501bb15f",
+  "md5_expected": "28209eda62fecd6e6a2d98b1501bb15f",
+  "md5_match": true,
+  "split_sizes": {
+    "train": 4708,
+    "val": 524,
+    "test": 624
+  },
+  "split_sizes_expected": {
+    "train": 4708,
+    "val": 524,
+    "test": 624
+  },
+  "split_sizes_match": true,
+  "image_shape": [
+    28,
+    28
+  ],
+  "dtype": "uint8",
+  "n_classes": 2,
+  "task": "binary-class",
+  "labels": [
+    "normal",
+    "pneumonia"
+  ],
+  "modality": "Chest X-Ray",
+  "source": "MedMNIST v3 (Zenodo 10519652)",
+  "synthetic": false
+}

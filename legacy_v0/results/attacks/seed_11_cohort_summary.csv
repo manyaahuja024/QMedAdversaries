@@ -1,0 +1,8 @@
+representation,initial_cohort,correct,accuracy
+frozen_conv,200,169,0.845
+frozen_mlp,200,163,0.815
+fourier,200,166,0.83
+trig_chain,200,177,0.885
+q_noent,200,177,0.885
+q_chain,200,177,0.885
+q_all,200,178,0.89
