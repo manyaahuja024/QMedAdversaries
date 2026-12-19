@@ -4,6 +4,7 @@ import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from _common import parse
 from src.config import Paths, track_of
+from src.analysis.loaders import load_clean, seedfiles
 
 a, cfg = parse("Figures"); atks, budgets = cfg["attack"]["attacks"], cfg["attack"]["l0_budgets"]
 plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 120})
@@ -19,11 +20,12 @@ def cat(files, **kw):
 
 
 for ds in a.datasets:
-    P = Paths(cfg, ds); F = P.figs(); S = P.stats(); models = [m for m in a.model_list]; col = {m: CM(i) for i, m in enumerate(models)}
+    P = Paths(cfg, ds); F = P.figs(a.seed_list); S = P.stats(a.seed_list); models = [m for m in a.model_list]; col = {m: CM(i) for i, m in enumerate(models)}
     ls = lambda m: "-" if track_of(m, cfg) == "track_a" else "--"
     # 1. clean performance + calibration
-    if (P.clean() / "clean_all_seeds.csv").exists():
-        c = pd.read_csv(P.clean() / "clean_all_seeds.csv"); c = c[c.seed.isin(a.seed_list) & c.model.isin(models)]
+    c = load_clean(P, a.seed_list)
+    if len(c):
+        c = c[c.model.isin(models)]
         fig, ax = plt.subplots(1, 2, figsize=(11, 3.2)); w = 0.27
         for i, met in enumerate(["accuracy", "balanced_accuracy", "auroc"]):
             g = c.groupby("model")[met].agg(["mean", "std"]).reindex(models)
@@ -56,7 +58,7 @@ for ds in a.datasets:
             if len(g): ax.errorbar(g.index, g["mean"], yerr=g["std"].fillna(0), color=col[m], ls=ls(m), marker="o", ms=3, label=m)
         ax.set_xlabel("epsilon (L-inf)"); ax.set_ylabel("robust accuracy (common cohort)"); ax.set_title("L-inf PGD (reported separately from L0)"); ax.legend(fontsize=6); save(fig, F / "03_pgd_robust_accuracy")
     # 4. transfer heatmaps
-    f = P.transfer() / "transfer_all_seeds.csv"
+    f = P.transfer(a.seed_list) / "transfer_all_seeds.csv"
     if f.exists():
         T = pd.read_csv(f); views = [("sparse", "any", "all sparse attacks pooled")] + [("pgd", "pgd", f"PGD eps={e}") for e in sorted(T[T.kind == "pgd"].eps.dropna().unique())[-1:]]
         fig, ax = plt.subplots(1, len(views), figsize=(6.2 * len(views), 5.6), squeeze=False)
@@ -73,7 +75,7 @@ for ds in a.datasets:
             fig.colorbar(im, ax=ax[0, j], fraction=.04)
         save(fig, F / "04_transfer_matrix")
     # 5. spatial
-    sm = sorted(glob.glob(str(P.mech() / "seed_*" / "spatial_maps.npz")))
+    sm = sorted(seedfiles(P, a.seed_list, "spatial_maps.npz"))
     if sm:
         Z = [np.load(f) for f in sm]; fig, ax = plt.subplots(len(atks), len(models), figsize=(1.5 * len(models), 1.6 * len(atks)), squeeze=False)
         for r, at in enumerate(atks):
@@ -82,28 +84,28 @@ for ds in a.datasets:
                 if r == 0: ax[r, c_].set_title(m, fontsize=6)
                 if c_ == 0: ax[r, c_].set_ylabel(at, fontsize=7)
         fig.suptitle("Spatial vulnerability P(r,c): fraction of successful attacks modifying each pixel", fontsize=8); save(fig, F / "05_spatial_heatmaps")
-        SM = cat(sorted(glob.glob(str(P.mech() / "seed_*" / "spatial_metrics.csv")))); SM = SM[SM.attack == "all"]
+        SM = cat(sorted(seedfiles(P, a.seed_list, "spatial_metrics.csv"))); SM = SM[SM.attack == "all"]
         fig, ax = plt.subplots(1, 3, figsize=(11, 3))
         for i, (met, t) in enumerate([("entropy_norm", "spatial entropy / log(784)"), ("top10_concentration", "top-10% pixel concentration"), ("mean_center_dist", "mean distance from centre (px)")]):
             g = SM.groupby("model")[met].agg(["mean", "std"]).reindex(models); ax[i].bar(models, g["mean"], yerr=g["std"].fillna(0), color=[col[m] for m in models], capsize=2); ax[i].set_title(t); ax[i].tick_params(axis="x", rotation=70)
         save(fig, F / "05b_spatial_metrics")
     # 6. sensitivity
-    gm = sorted(glob.glob(str(P.mech() / "seed_*" / "mean_abs_gradient_maps.npz")))
+    gm = sorted(seedfiles(P, a.seed_list, "mean_abs_gradient_maps.npz"))
     if gm:
         Z = [np.load(f) for f in gm]; fig, ax = plt.subplots(1, len(models), figsize=(1.5 * len(models), 1.9))
         for c_, m in enumerate(models): ax[c_].imshow(np.mean([z[m] for z in Z], 0), cmap="hot"); ax[c_].set_title(m, fontsize=6); ax[c_].axis("off")
         fig.suptitle("Mean |∂margin/∂x| (local input sensitivity)", fontsize=8); save(fig, F / "06_sensitivity_maps")
-        SE = cat(sorted(glob.glob(str(P.mech() / "seed_*" / "sensitivity_images.csv"))))
+        SE = cat(sorted(seedfiles(P, a.seed_list, "sensitivity_images.csv")))
         fig, ax = plt.subplots(1, 3, figsize=(11, 3))
         for i, (met, t) in enumerate([("grad_l2", "‖∇x margin‖₂"), ("grad_l1", "‖∇x margin‖₁"), (f"pred_drop_k{max(budgets)}", f"first-order k={max(budgets)} predicted drop")]):
             g = SE.groupby(["seed", "model"])[met].mean().groupby("model").agg(["mean", "std"]).reindex(models); ax[i].bar(models, g["mean"], yerr=g["std"].fillna(0), color=[col[m] for m in models], capsize=2); ax[i].set_title(t); ax[i].tick_params(axis="x", rotation=70)
         save(fig, F / "06b_sensitivity_norms")
-        OV = cat(sorted(glob.glob(str(P.mech() / "seed_*" / "saliency_attack_overlap.csv"))))
+        OV = cat(sorted(seedfiles(P, a.seed_list, "saliency_attack_overlap.csv")))
         if len(OV):
             fig, ax = plt.subplots(figsize=(5, 3)); g = OV.groupby("model")["mean"].mean().reindex(models); ax.bar(models, g, color=[col[m] for m in models]); ax.axhline(cfg["analysis"]["sensitivity_top_frac"], c="k", ls=":", label="chance")
             ax.set_title("Attack pixels inside top-10% |gradient| pixels"); ax.tick_params(axis="x", rotation=70); ax.legend(); save(fig, F / "06c_saliency_overlap")
     # 7. frequency
-    fb = cat(sorted(glob.glob(str(P.mech() / "seed_*" / "freq_band_response.csv"))))
+    fb = cat(sorted(seedfiles(P, a.seed_list, "freq_band_response.csv")))
     if len(fb):
         fig, ax = plt.subplots(1, 2, figsize=(11, 3)); w = 0.27
         for i, b in enumerate(["low", "mid", "high"]):
@@ -111,24 +113,24 @@ for ds in a.datasets:
                 g = fb[fb.band == b].groupby("model")[met].mean().reindex(models); ax[j].bar(np.arange(len(models)) + i * w, g, w, label=b); ax[j].set_title(t)
         for x_ in ax: x_.set_xticks(np.arange(len(models)) + w); x_.set_xticklabels(models, rotation=70, ha="right")
         ax[0].legend(title="band"); save(fig, F / "07_frequency_band_response")
-        fs = cat(sorted(glob.glob(str(P.mech() / "seed_*" / "freq_sparse_perturbation_energy.csv"))))
+        fs = cat(sorted(seedfiles(P, a.seed_list, "freq_sparse_perturbation_energy.csv")))
         if len(fs):
             g = fs.groupby("model")[["low", "mid", "high"]].mean().reindex(models); ax_ = g.plot(kind="bar", stacked=True, figsize=(6, 3), colormap="coolwarm_r"); ax_.set_title("DCT band energy of successful sparse perturbations"); plt.tight_layout(); plt.savefig(F / "07b_sparse_perturbation_spectrum.png", dpi=200); plt.close()
-        sp_ = cat(sorted(glob.glob(str(P.mech() / "seed_*" / "freq_single_pixel_probe.csv"))))
+        sp_ = cat(sorted(seedfiles(P, a.seed_list, "freq_single_pixel_probe.csv")))
         if len(sp_):
             fig, ax = plt.subplots(1, 2, figsize=(9, 3))
             for i, (met, t) in enumerate([("hf_fraction", "high-frequency fraction of single-pixel response"), ("total_variation", "total variation of margin along one pixel")]):
                 g = sp_.groupby("model")[met].mean().reindex(models); ax[i].bar(models, g, color=[col[m] for m in models]); ax[i].set_title(t); ax[i].tick_params(axis="x", rotation=70)
             save(fig, F / "07c_single_pixel_frequency_probe")
     # 8. CKA
-    ck = sorted(glob.glob(str(P.mech() / "seed_*" / "cka_matrix.csv")))
+    ck = sorted(seedfiles(P, a.seed_list, "cka_matrix.csv"))
     if ck:
         M_ = np.mean([pd.read_csv(f, index_col=0).reindex(index=models, columns=models).values for f in ck], 0)
         fig, ax = plt.subplots(figsize=(6, 5.2)); im = ax.imshow(M_, vmin=0, vmax=1, cmap="magma"); ax.set_xticks(range(len(models))); ax.set_xticklabels(models, rotation=70, ha="right", fontsize=6); ax.set_yticks(range(len(models))); ax.set_yticklabels(models, fontsize=6)
         for r in range(len(models)):
             for c_ in range(len(models)): ax.text(c_, r, f"{M_[r, c_]:.2f}", ha="center", va="center", fontsize=5, color="w" if M_[r, c_] < .6 else "k")
         fig.colorbar(im, fraction=.04); ax.set_title("Linear CKA (penultimate representations)"); save(fig, F / "08_cka_matrix")
-        pr = cat(sorted(glob.glob(str(P.mech() / "seed_*" / "cka_vs_transfer_pairs.csv"))))
+        pr = cat(sorted(seedfiles(P, a.seed_list, "cka_vs_transfer_pairs.csv")))
         if len(pr):
             fig, ax = plt.subplots(figsize=(4, 3.4)); ax.scatter(pr.cka, pr.transfer_sym, s=10, alpha=.6); ax.set_xlabel("CKA(i,j)"); ax.set_ylabel("symmetric transfer rate"); ax.set_title("Representation similarity vs transferability"); save(fig, F / "08b_cka_vs_transfer")
     # 9. random controls

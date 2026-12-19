@@ -39,3 +39,14 @@ def adv_images(x_test, rows):
 
 def cohort_info(P, seed):
     return load_json(P.attacks(seed) / "cohort.json")
+
+
+def load_clean(P, seeds):
+    """Concatenate the per-seed clean-metric tables (each seed lives in its own folder)."""
+    dfs = [pd.read_csv(P.clean_seed(s) / "clean_comparison.csv") for s in seeds if (P.clean_seed(s) / "clean_comparison.csv").exists()]
+    return pd.concat(dfs, ignore_index=True) if dfs else pd.DataFrame()
+
+
+def seedfiles(P, seeds, fname):
+    """Existing per-seed mechanistic files named `fname`, in seed order."""
+    return [str(P.mech_seed(s) / fname) for s in seeds if (P.mech_seed(s) / fname).exists()]

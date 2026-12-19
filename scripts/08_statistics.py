@@ -8,8 +8,8 @@ from src.analysis import statistics as S
 a, cfg = parse("Statistics")
 atks, budgets = cfg["attack"]["attacks"], cfg["attack"]["l0_budgets"]
 for ds in a.datasets:
-    P = Paths(cfg, ds); out = P.stats(); models = a.model_list
-    clean = pd.read_csv(P.clean() / "clean_all_seeds.csv"); clean = clean[clean.seed.isin(a.seed_list)]
+    P = Paths(cfg, ds); out = P.stats(a.seed_list); models = a.model_list
+    from src.analysis.loaders import load_clean; clean = load_clean(P, a.seed_list)
     for cohort in ("common", "own"):
         sp = load_sparse(P, a.seed_list, models, atks, cohort); pg = load_pgd(P, a.seed_list, models, cohort)
         if sp.empty: print(f"[stats] {ds}: no sparse attack results for cohort={cohort}"); continue
@@ -43,3 +43,15 @@ for ds in a.datasets:
         ctrl["location_specificity_relocate"] = 1 - ctrl.ctrl_relocate; ctrl["sign_specificity"] = 1 - ctrl.ctrl_sign
         ctrl.to_csv(out / "random_control_summary.csv", index=False)
         print(f"[stats] {ds}: seeds={a.seed_list} models={len(models)} comparisons={len(comps)} -> {out}")
+    # ---- self-contained aggregate folder: clean metrics + concatenated mechanistic tables + which seeds were used ----
+    from src.analysis.loaders import seedfiles
+    from src.utils.io import save_json, load_json
+    ca = P.clean_agg(a.seed_list); clean.to_csv(ca / "clean_all_seeds.csv", index=False)
+    gates = [load_json(g) for s_ in a.seed_list for g in sorted(P.clean_seed(s_).glob("clean_gate_*.json"))]
+    if gates: pd.DataFrame(gates).to_csv(ca / "clean_gates.csv", index=False)
+    if len(a.seed_list) > 1:
+        for nm in ["spatial_metrics.csv", "sensitivity_images.csv", "saliency_attack_overlap.csv", "firstorder_vs_attack_success.csv",
+                   "freq_band_response.csv", "freq_single_pixel_probe.csv", "freq_sparse_perturbation_energy.csv", "cka_vs_transfer_corr.csv"]:
+            fs_ = seedfiles(P, a.seed_list, nm)
+            if fs_: pd.concat([pd.read_csv(f) for f in fs_], ignore_index=True).to_csv(P.mech_agg(a.seed_list) / nm, index=False)
+    save_json(dict(seeds=a.seed_list, profile=cfg["profile"], models=models, dataset=ds), P.scope_root(a.seed_list) / "seeds_included.json")

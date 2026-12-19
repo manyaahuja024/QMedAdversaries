@@ -13,7 +13,7 @@ a, cfg = parse("Train all models")
 dev = get_device(a.device)
 for ds in a.datasets:
     D = load_data(ds, cfg); P = Paths(cfg, ds); K = D.n_classes; cw = class_weights(D.train.y, K)
-    save_json(env_info(), P.clean() / "environment.json"); save_json(cfg, P.clean() / "config_used.json")
+    save_json(env_info(), P.root_results() / "environment.json"); save_json(cfg, P.root_results() / "config_used.json")
     for seed in a.seed_list:
         rows = []
         for m in a.model_list:
@@ -42,16 +42,12 @@ for ds in a.datasets:
             f = P.exp(seed) / m / "clean_metrics.json"
             if f.exists(): recs.append({k: v for k, v in json.load(open(f)).items() if k != "confusion_matrix"})
         if recs:
-            df = pd.DataFrame(recs); df.to_csv(P.clean() / f"seed_{seed}_comparison.csv", index=False)
+            df = pd.DataFrame(recs); df.to_csv(P.clean_seed(seed) / "clean_comparison.csv", index=False)
             for tr_name in ("track_a", "track_b"):
                 sub = df[df.track == tr_name]
                 if len(sub):
                     gap, bgap = sub.accuracy.max() - sub.accuracy.min(), sub.balanced_accuracy.max() - sub.balanced_accuracy.min()
                     save_json(dict(track=tr_name, seed=seed, acc_gap=gap, balanced_acc_gap=bgap, threshold=cfg["clean_gate_max_acc_gap"],
                                    passed=bool(gap <= cfg["clean_gate_max_acc_gap"]),
-                                   note="Gate failures are reported, never silently removed."), P.clean() / f"clean_gate_{tr_name}_seed_{seed}.json")
-allcsv = []
-for ds in a.datasets:
-    P = Paths(cfg, ds); fs = sorted(P.clean().glob("seed_*_comparison.csv"))
-    if fs: pd.concat([pd.read_csv(f) for f in fs]).to_csv(P.clean() / "clean_all_seeds.csv", index=False)
+                                   note="Gate failures are reported, never silently removed."), P.clean_seed(seed) / f"clean_gate_{tr_name}.json")
 print("[done] training")

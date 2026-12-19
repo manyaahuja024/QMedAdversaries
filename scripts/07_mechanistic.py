@@ -20,7 +20,7 @@ budgets = cfg["attack"]["l0_budgets"]
 for ds in a.datasets:
     D = load_data(ds, cfg); P = Paths(cfg, ds); K = D.n_classes; xt, yt = D.test.x(), D.test.y
     for seed in a.seed_list:
-        out = P.mech() / f"seed_{seed}"; out.mkdir(parents=True, exist_ok=True)
+        out = P.mech_seed(seed)
         coh = cohort_info(P, seed); common = np.array(coh["common_correct"], dtype=int)
         if len(common) == 0: print(f"[mech] {ds} seed{seed}: empty common cohort - skipped"); continue
         sp_all = load_sparse(P, [seed], a.model_list, atks, "common")
@@ -67,7 +67,7 @@ for ds in a.datasets:
         n = min(A["cka_samples"], len(xt)); feats = {m: penultimate_features(loaded[m], xt[:n], dev) for m in a.model_list}
         M = np.array([[linear_cka(feats[i], feats[j]) for j in a.model_list] for i in a.model_list])
         pd.DataFrame(M, index=a.model_list, columns=a.model_list).to_csv(out / "cka_matrix.csv")
-        tf = P.transfer() / f"transfer_seed_{seed}.csv"
+        tf = P.transfer_seed(seed) / "transfer.csv"
         if tf.exists():
             T = pd.read_csv(tf); T = T[(T.kind == "sparse") & (T.attack == "any")]; pr = []
             for i, mi in enumerate(a.model_list):
@@ -97,5 +97,5 @@ for ds in a.datasets:
                     else: ax[r_, 2].text(.5, .5, "n/a", ha="center", transform=ax[r_, 2].transAxes, fontsize=7)
                     for c_ in range(3): ax[r_, c_].set_xticks([]); ax[r_, c_].set_yticks([])
                 for c_, t in enumerate(["image + successful attack pixels (red +)", "input-gradient saliency", "Grad-CAM"]): ax[0, c_].set_title(t, fontsize=7)
-                fig.tight_layout(); fig.savefig(P.figs() / f"explain_test{int(ti)}_seed{seed}.png", dpi=130); plt.close(fig)
+                fig.tight_layout(); fig.savefig(P.figs([seed]) / f"explain_test{int(ti)}_seed{seed}.png", dpi=130); plt.close(fig)
         print(f"[mech] {ds} seed{seed} done -> {out}")
