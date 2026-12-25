@@ -1,0 +1,26 @@
+{
+  "seeds": [
+    11,
+    22,
+    33,
+    44,
+    55
+  ],
+  "profile": "full",
+  "models": [
+    "frozen_conv",
+    "frozen_mlp",
+    "fourier",
+    "trig_chain",
+    "q_noent",
+    "q_chain",
+    "q_all",
+    "smallcnn",
+    "resnet18",
+    "fouriernet",
+    "trainable_vqc",
+    "reupload_vqc",
+    "hybrid_qcnn"
+  ],
+  "dataset": "pneumoniamnist"
+}

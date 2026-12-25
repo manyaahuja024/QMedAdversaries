@@ -1,0 +1,11 @@
+track,seed,acc_gap,balanced_acc_gap,threshold,passed,note
+track_a,11,0.04807692307692313,0.052991452991453025,0.02,False,"Gate failures are reported, never silently removed."
+track_b,11,0.04807692307692302,0.06837606837606836,0.02,False,"Gate failures are reported, never silently removed."
+track_a,22,0.0608974358974359,0.07863247863247858,0.02,False,"Gate failures are reported, never silently removed."
+track_b,22,0.03205128205128205,0.037606837606837695,0.02,False,"Gate failures are reported, never silently removed."
+track_a,33,0.04647435897435903,0.05940170940170941,0.02,False,"Gate failures are reported, never silently removed."
+track_b,33,0.02083333333333337,0.0277777777777779,0.02,False,"Gate failures are reported, never silently removed."
+track_a,44,0.05769230769230771,0.07777777777777772,0.02,False,"Gate failures are reported, never silently removed."
+track_b,44,0.0657051282051282,0.09615384615384615,0.02,False,"Gate failures are reported, never silently removed."
+track_a,55,0.044871794871794934,0.04871794871794877,0.02,False,"Gate failures are reported, never silently removed."
+track_b,55,0.03525641025641024,0.04871794871794877,0.02,False,"Gate failures are reported, never silently removed."
