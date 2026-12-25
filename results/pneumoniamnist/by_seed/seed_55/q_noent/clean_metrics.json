@@ -1,0 +1,33 @@
+{
+  "accuracy": 0.8814102564102564,
+  "balanced_accuracy": 0.8547008547008548,
+  "precision_macro": 0.8925539655590589,
+  "recall_macro": 0.8547008547008548,
+  "f1_macro": 0.8678329364352446,
+  "auroc": 0.9413214990138067,
+  "ece": 0.05678979412485391,
+  "mean_confidence": 0.93227618932724,
+  "confusion_matrix": [
+    [
+      175,
+      59
+    ],
+    [
+      15,
+      375
+    ]
+  ],
+  "model": "q_noent",
+  "seed": 55,
+  "dataset": "pneumoniamnist",
+  "best_epoch": 10,
+  "best_val_loss": 0.11410824209451675,
+  "epochs_run": 17,
+  "total_params": 50370,
+  "trainable_params": 50370,
+  "train_time_s": 2.5140201530011836,
+  "inference_s_per_image": 1.7134609322511096e-06,
+  "val_accuracy": 0.950381679389313,
+  "val_balanced_accuracy": 0.947234123583738,
+  "track": "track_a"
+}

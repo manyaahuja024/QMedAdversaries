@@ -1,0 +1,3 @@
+track,seed,acc_gap,balanced_acc_gap,threshold,passed,note
+track_a,11,0.04807692307692313,0.052991452991453025,0.02,False,"Gate failures are reported, never silently removed."
+track_b,11,0.04807692307692302,0.06837606837606836,0.02,False,"Gate failures are reported, never silently removed."

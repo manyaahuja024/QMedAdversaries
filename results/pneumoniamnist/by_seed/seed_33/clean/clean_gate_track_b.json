@@ -1,0 +1,9 @@
+{
+  "track": "track_b",
+  "seed": 33,
+  "acc_gap": 0.02083333333333337,
+  "balanced_acc_gap": 0.0277777777777779,
+  "threshold": 0.02,
+  "passed": false,
+  "note": "Gate failures are reported, never silently removed."
+}

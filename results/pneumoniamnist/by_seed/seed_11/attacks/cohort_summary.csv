@@ -1,0 +1,14 @@
+model,initial_cohort,correct,accuracy,in_common
+frozen_conv,200,173,0.865,159
+frozen_mlp,200,174,0.87,159
+fourier,200,177,0.885,159
+trig_chain,200,178,0.89,159
+q_noent,200,172,0.86,159
+q_chain,200,178,0.89,159
+q_all,200,175,0.875,159
+smallcnn,200,174,0.87,159
+resnet18,200,174,0.87,159
+fouriernet,200,176,0.88,159
+trainable_vqc,200,177,0.885,159
+reupload_vqc,200,170,0.85,159
+hybrid_qcnn,200,176,0.88,159
